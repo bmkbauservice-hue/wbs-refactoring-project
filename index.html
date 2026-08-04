@@ -5,7 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>WBS Refactoring Project</title>
   </head>
+
   <body>
+    <header class="bg-slate-950 text-white shadow-lg">
+      <div
+        class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-6 py-4 sm:flex-row sm:justify-between"
+      >
+        <h1 class="text-2xl font-bold text-red-500">Movie Diary</h1>
+
+        <nav
+          class="flex flex-wrap justify-center gap-4 text-sm sm:gap-6 sm:text-base"
+        >
+          <a class="transition hover:text-red-500" href="/">Startseite</a>
+
+          <a class="transition hover:text-red-500" href="/journal.html">
+            Mein Filmtagebuch
+          </a>
+        </nav>
+      </div>
+    </header>
+
     <div id="app"></div>
 
     <script type="module" src="/src/main.js"></script>
