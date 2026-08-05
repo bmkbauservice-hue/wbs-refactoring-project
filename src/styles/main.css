@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+body {
+  min-height: 100vh;
+  color: white;
+  background:
+    linear-gradient(rgb(2 6 23 / 45%), rgb(2 6 23 / 70%)),
+    url("/images/cinema-background.png") center / cover fixed;
+}
