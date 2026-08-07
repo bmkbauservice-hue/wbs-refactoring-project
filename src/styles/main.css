@@ -7,3 +7,29 @@ body {
     linear-gradient(rgb(2 6 23 / 45%), rgb(2 6 23 / 70%)),
     url("/images/cinema-background.png") center / cover fixed;
 }
+
+.movie-card {
+  perspective: 1000px;
+}
+
+.movie-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s;
+  transform-style: preserve-3d;
+}
+
+.movie-card:hover .movie-card-inner {
+  transform: rotateY(180deg);
+}
+
+.movie-card-front,
+.movie-card-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.movie-card-back {
+  transform: rotateY(180deg);
+}
