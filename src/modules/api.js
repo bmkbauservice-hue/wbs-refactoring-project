@@ -2,7 +2,6 @@ import { API_KEY, BASE_URL } from "./config.js";
 
 export async function getPopularMovies() {
   try {
-    // Holt die beliebtesten Filme von der TMDB-API
     const response = await fetch(
       `${BASE_URL}/movie/popular?api_key=${API_KEY}&language=de-DE&page=1`,
     );
@@ -12,18 +11,18 @@ export async function getPopularMovies() {
     }
 
     const data = await response.json();
+
     return data.results;
   } catch (error) {
     console.error(error);
-    throw new Error("Keine Verbindung zur Film-Datenbank.");
+    throw error;
   }
 }
 
 export async function searchMovies(searchTerm) {
   try {
-    // Sucht nach Filmen basierend auf dem Suchbegriff
     const response = await fetch(
-      `${BASE_URL}/search/movie?api_key=${API_KEY}&language=de-DE&query=${encodeURIComponent(
+      `${BASE_URL}/search/movie?api_key=${API_KEY}&language=de-DE&page=1&query=${encodeURIComponent(
         searchTerm,
       )}`,
     );
@@ -32,12 +31,11 @@ export async function searchMovies(searchTerm) {
       throw new Error("Die Filmsuche ist fehlgeschlagen.");
     }
 
-    const data = await response.json(); // Gibt die Suchergebnisse zurück
+    const data = await response.json();
+
     return data.results;
   } catch (error) {
     console.error(error);
-    throw new Error(
-      "Die Filmsuche ist fehlgeschlagen. Prüfe deine Internetverbindung.",
-    );
+    throw error;
   }
 }
