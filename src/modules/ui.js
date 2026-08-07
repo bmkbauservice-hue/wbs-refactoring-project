@@ -36,17 +36,17 @@ export function renderMovies(movies) {
           .map(
             (movie) => `
               <article class="movie-card min-h-155">
-  <div class="movie-card-inner">
+            <div class="movie-card-inner">
 
-    <!-- Vorderseite -->
-    <div
-      class="
-        movie-card-front absolute inset-0
-        flex flex-col overflow-hidden rounded-xl
-        border border-white/10
-        bg-slate-900/90
-        shadow-xl
-      "
+              <!-- Vorderseite -->
+              <div
+                class="
+                  movie-card-front absolute inset-0
+                  flex flex-col overflow-hidden rounded-xl
+                  border border-white/10
+                  bg-slate-900/90
+                  shadow-xl
+                "
     >
       <img
         class="aspect-2/3 w-full object-cover"
@@ -136,4 +136,59 @@ export function renderMovies(movies) {
       button.disabled = true;
     });
   });
+}
+
+export function renderJournal(movies) {
+  const app = document.querySelector("#app");
+
+  if (movies.length === 0) {
+    app.innerHTML = `
+      <p class="py-10 text-center text-xl">
+        Noch keine Filme im Tagebuch gespeichert.
+      </p>
+    `;
+
+    return;
+  }
+
+  app.innerHTML = `
+    <section
+      class="
+        mx-auto grid max-w-[1500px] grid-cols-1 gap-6
+        px-6 py-10
+        sm:grid-cols-2
+        md:grid-cols-3
+        lg:grid-cols-4
+        xl:grid-cols-5
+      "
+    >
+      ${movies
+        .map(
+          (movie) => `
+            <article
+              class="
+                overflow-hidden rounded-xl
+                border border-white/10
+                bg-slate-900/90
+              "
+            >
+              <img
+                class="aspect-2/3 w-full object-cover"
+                src="${IMAGE_URL}${movie.poster_path}"
+                alt="${movie.title}"
+              />
+
+              <h3 class="px-3 pt-3 font-semibold">
+                ${movie.title}
+              </h3>
+
+              <p class="px-3 pb-4 pt-1 text-amber-400">
+                ⭐ ${movie.vote_average.toFixed(1)}
+              </p>
+            </article>
+          `,
+        )
+        .join("")}
+    </section>
+  `;
 }
