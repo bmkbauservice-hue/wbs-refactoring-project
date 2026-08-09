@@ -22,9 +22,7 @@ export async function getPopularMovies(batch = 0) {
 
     for (const response of responses) {
       if (!response.ok) {
-        throw new Error(
-          "Beliebte Filme konnten nicht geladen werden.",
-        );
+        throw new Error("Beliebte Filme konnten nicht geladen werden.");
       }
     }
 
@@ -32,15 +30,11 @@ export async function getPopularMovies(batch = 0) {
       responses.map((response) => response.json()),
     );
 
-    return data
-      .flatMap((page) => page.results)
-      .slice(0, 100);
+    return data.flatMap((page) => page.results).slice(0, 100);
   } catch (error) {
     console.error(error);
 
-    throw new Error(
-      "Keine Verbindung zur Film-Datenbank.",
-    );
+    throw new Error("Keine Verbindung zur Film-Datenbank.");
   }
 }
 
@@ -53,9 +47,7 @@ export async function searchMovies(searchTerm) {
     );
 
     if (!response.ok) {
-      throw new Error(
-        "Die Filmsuche ist fehlgeschlagen.",
-      );
+      throw new Error("Die Filmsuche ist fehlgeschlagen.");
     }
 
     const data = await response.json();
@@ -64,9 +56,7 @@ export async function searchMovies(searchTerm) {
   } catch (error) {
     console.error(error);
 
-    throw new Error(
-      "Die Filmsuche ist fehlgeschlagen.",
-    );
+    throw new Error("Die Filmsuche ist fehlgeschlagen.");
   }
 }
 
@@ -77,26 +67,20 @@ export async function getMovieTrailer(movieId) {
     );
 
     if (!response.ok) {
-      throw new Error(
-        "Trailer konnten nicht geladen werden.",
-      );
+      throw new Error("Trailer konnten nicht geladen werden.");
     }
 
     let data = await response.json();
 
     let trailer = findBestTrailer(data.results);
 
-    // Falls kein deutscher Trailer vorhanden ist,
-    // noch einmal internationale Videos laden.
     if (!trailer) {
       response = await fetch(
         `${BASE_URL}/movie/${movieId}/videos?api_key=${API_KEY}&language=en-US`,
       );
 
       if (!response.ok) {
-        throw new Error(
-          "Trailer konnten nicht geladen werden.",
-        );
+        throw new Error("Trailer konnten nicht geladen werden.");
       }
 
       data = await response.json();
@@ -117,35 +101,65 @@ function findBestTrailer(videos) {
     return null;
   }
 
-  const youtubeVideos = videos.filter(
-    (video) => video.site === "YouTube",
-  );
+  const youtubeVideos = videos.filter((video) => video.site === "YouTube");
 
   const officialTrailer = youtubeVideos.find(
-    (video) =>
-      video.type === "Trailer" &&
-      video.official === true,
+    (video) => video.type === "Trailer" && video.official === true,
   );
 
   if (officialTrailer) {
     return officialTrailer;
   }
 
-  const trailer = youtubeVideos.find(
-    (video) => video.type === "Trailer",
-  );
+  const trailer = youtubeVideos.find((video) => video.type === "Trailer");
 
   if (trailer) {
     return trailer;
   }
 
-  const teaser = youtubeVideos.find(
-    (video) => video.type === "Teaser",
-  );
+  const teaser = youtubeVideos.find((video) => video.type === "Teaser");
 
   if (teaser) {
     return teaser;
   }
 
   return null;
+}
+
+export async function getMovieWatchProviders(movieId) {
+  try {
+    const response = await fetch(
+      `${BASE_URL}/movie/${movieId}/watch/providers?api_key=${API_KEY}`,
+    );
+
+    if (!response.ok) {
+      throw new Error("Streaming-Anbieter konnten nicht geladen werden.");
+    }
+
+    const data = await response.json();
+
+    const germany = data.results?.DE;
+
+    if (!germany) {
+      return null;
+    }
+
+    return {
+      link: germany.link || null,
+
+      free: germany.free || [],
+
+      ads: germany.ads || [],
+
+      flatrate: germany.flatrate || [],
+
+      rent: germany.rent || [],
+
+      buy: germany.buy || [],
+    };
+  } catch (error) {
+    console.error(error);
+
+    return null;
+  }
 }

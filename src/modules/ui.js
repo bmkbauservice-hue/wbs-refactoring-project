@@ -1,5 +1,6 @@
 import { IMAGE_URL } from "./config.js";
-import { getMovieTrailer } from "./api.js";
+
+import { getMovieTrailer, getMovieWatchProviders } from "./api.js";
 
 import {
   addMovieToStorage,
@@ -42,6 +43,7 @@ export function renderMovies(movies) {
               >
                 <div class="movie-card-inner">
 
+                  <!-- Vorderseite -->
                   <div
                     class="
                       movie-card-front absolute inset-0
@@ -94,6 +96,7 @@ export function renderMovies(movies) {
                     </p>
                   </div>
 
+                  <!-- Rückseite -->
                   <div
                     class="
                       movie-card-back absolute inset-0
@@ -119,10 +122,7 @@ export function renderMovies(movies) {
                         text-slate-300
                       "
                     >
-                      ${
-                        movie.overview ||
-                        "Keine Beschreibung vorhanden."
-                      }
+                      ${movie.overview || "Keine Beschreibung vorhanden."}
                     </p>
 
                     <button
@@ -155,8 +155,7 @@ export function renderMovies(movies) {
 }
 
 function setupMovieCards(app, movies) {
-  const movieCards =
-    app.querySelectorAll("[data-open-movie-id]");
+  const movieCards = app.querySelectorAll("[data-open-movie-id]");
 
   movieCards.forEach((card) => {
     card.addEventListener("click", (event) => {
@@ -164,12 +163,9 @@ function setupMovieCards(app, movies) {
         return;
       }
 
-      const movieId =
-        Number(card.dataset.openMovieId);
+      const movieId = Number(card.dataset.openMovieId);
 
-      const movie = movies.find(
-        (item) => item.id === movieId,
-      );
+      const movie = movies.find((item) => item.id === movieId);
 
       if (!movie) {
         return;
@@ -181,31 +177,24 @@ function setupMovieCards(app, movies) {
 }
 
 function setupDiaryButtons(app, movies) {
-  const buttons =
-    app.querySelectorAll("[data-movie-id]");
+  const buttons = app.querySelectorAll("[data-movie-id]");
 
   buttons.forEach((button) => {
     button.addEventListener("click", () => {
-      const movieId =
-        Number(button.dataset.movieId);
+      const movieId = Number(button.dataset.movieId);
 
-      const movie = movies.find(
-        (item) => item.id === movieId,
-      );
+      const movie = movies.find((item) => item.id === movieId);
 
       if (!movie) {
         return;
       }
 
-      const wasAdded =
-        addMovieToStorage(movie);
+      const wasAdded = addMovieToStorage(movie);
 
       if (wasAdded) {
-        button.textContent =
-          "✅ Im Diary gespeichert";
+        button.textContent = "✅ Im Diary gespeichert";
       } else {
-        button.textContent =
-          "✅ Schon im Diary";
+        button.textContent = "✅ Schon im Diary";
       }
 
       button.disabled = true;
@@ -214,11 +203,9 @@ function setupDiaryButtons(app, movies) {
 }
 
 function showMovieDetails(movie) {
-  const overlay =
-    document.createElement("div");
+  const overlay = document.createElement("div");
 
-  overlay.className =
-    "movie-detail-overlay";
+  overlay.className = "movie-detail-overlay";
 
   overlay.innerHTML = `
     <div class="movie-detail-modal">
@@ -264,10 +251,7 @@ function showMovieDetails(movie) {
         </p>
 
         <p class="movie-detail-description">
-          ${
-            movie.overview ||
-            "Keine Beschreibung vorhanden."
-          }
+          ${movie.overview || "Keine Beschreibung vorhanden."}
         </p>
 
         <div class="movie-detail-actions">
@@ -277,6 +261,13 @@ function showMovieDetails(movie) {
             data-trailer-id="${movie.id}"
           >
             ▶ Trailer ansehen
+          </button>
+
+          <button
+            class="movie-streaming-button"
+            data-streaming-id="${movie.id}"
+          >
+            📺 Wo kann ich den Film sehen?
           </button>
 
           <button
@@ -293,97 +284,71 @@ function showMovieDetails(movie) {
           data-trailer-container
         ></div>
 
+        <div
+          class="movie-watch-container"
+          data-watch-container
+        ></div>
+
       </div>
     </div>
   `;
 
   document.body.appendChild(overlay);
 
-  const closeButton =
-    overlay.querySelector(
-      ".movie-detail-close",
-    );
+  const closeButton = overlay.querySelector(".movie-detail-close");
 
-  closeButton.addEventListener(
-    "click",
-    () => {
+  closeButton.addEventListener("click", () => {
+    overlay.remove();
+  });
+
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) {
       overlay.remove();
-    },
-  );
+    }
+  });
 
-  overlay.addEventListener(
-    "click",
-    (event) => {
-      if (event.target === overlay) {
-        overlay.remove();
-      }
-    },
-  );
+  const trailerButton = overlay.querySelector("[data-trailer-id]");
 
-  const trailerButton =
-    overlay.querySelector(
-      "[data-trailer-id]",
-    );
+  trailerButton.addEventListener("click", async () => {
+    await showTrailer(movie, trailerButton, overlay);
+  });
 
-  trailerButton.addEventListener(
-    "click",
-    async () => {
-      await showTrailer(
-        movie,
-        trailerButton,
-        overlay,
-      );
-    },
-  );
+  const streamingButton = overlay.querySelector("[data-streaming-id]");
 
-  const diaryButton =
-    overlay.querySelector(
-      "[data-detail-diary-id]",
-    );
+  streamingButton.addEventListener("click", async () => {
+    await showWatchProviders(movie, streamingButton, overlay);
+  });
 
-  diaryButton.addEventListener(
-    "click",
-    () => {
-      const wasAdded =
-        addMovieToStorage(movie);
+  const diaryButton = overlay.querySelector("[data-detail-diary-id]");
 
-      if (wasAdded) {
-        diaryButton.textContent =
-          "✅ Im Diary gespeichert";
-      } else {
-        diaryButton.textContent =
-          "✅ Schon im Diary";
-      }
+  diaryButton.addEventListener("click", () => {
+    const wasAdded = addMovieToStorage(movie);
 
-      diaryButton.disabled = true;
-    },
-  );
+    if (wasAdded) {
+      diaryButton.textContent = "✅ Im Diary gespeichert";
+    } else {
+      diaryButton.textContent = "✅ Schon im Diary";
+    }
+
+    diaryButton.disabled = true;
+  });
 }
 
-async function showTrailer(
-  movie,
-  trailerButton,
-  overlay,
-) {
-  const container =
-    overlay.querySelector(
-      "[data-trailer-container]",
-    );
+async function showTrailer(movie, trailerButton, overlay) {
+  const container = overlay.querySelector("[data-trailer-container]");
 
   if (!container) {
     return;
   }
 
   trailerButton.disabled = true;
-  trailerButton.textContent =
-    "⏳ Trailer wird geladen...";
 
-  const trailer =
-    await getMovieTrailer(movie.id);
+  trailerButton.textContent = "⏳ Trailer wird geladen...";
+
+  const trailer = await getMovieTrailer(movie.id);
 
   if (!trailer) {
-    trailerButton.textContent =
-      "❌ Kein Trailer verfügbar";
+    trailerButton.textContent = "❌ Kein Trailer verfügbar";
 
     container.innerHTML = `
       <p class="movie-trailer-message">
@@ -394,8 +359,7 @@ async function showTrailer(
     return;
   }
 
-  trailerButton.textContent =
-    "▶ Trailer läuft";
+  trailerButton.textContent = "▶ Trailer läuft";
 
   container.innerHTML = `
     <div class="movie-trailer-wrapper">
@@ -417,11 +381,167 @@ async function showTrailer(
   `;
 }
 
+async function showWatchProviders(movie, streamingButton, overlay) {
+  const container = overlay.querySelector("[data-watch-container]");
+
+  if (!container) {
+    return;
+  }
+
+  streamingButton.disabled = true;
+
+  streamingButton.textContent = "⏳ Anbieter werden geladen...";
+
+  const providers = await getMovieWatchProviders(movie.id);
+
+  if (!providers) {
+    streamingButton.textContent = "❌ Keine Anbieter gefunden";
+
+    container.innerHTML = `
+      <div class="movie-watch-empty">
+        Für Deutschland wurden aktuell keine
+        Streaming-Anbieter gefunden.
+      </div>
+    `;
+
+    return;
+  }
+
+  streamingButton.textContent = "📺 Anbieter geladen";
+
+  const freeProviders = [...providers.free, ...providers.ads];
+
+  container.innerHTML = `
+    <div class="movie-watch-box">
+
+      <h3 class="movie-watch-title">
+        📺 Verfügbarkeit in Deutschland
+      </h3>
+
+      ${
+        freeProviders.length
+          ? createProviderSection("🟢 Kostenlos ansehen", freeProviders, "free")
+          : ""
+      }
+
+      ${
+        providers.flatrate.length
+          ? createProviderSection(
+              "🔵 Im Abo verfügbar",
+              providers.flatrate,
+              "stream",
+            )
+          : ""
+      }
+
+      ${
+        providers.rent.length
+          ? createProviderSection("🟡 Leihen", providers.rent, "rent")
+          : ""
+      }
+
+      ${
+        providers.buy.length
+          ? createProviderSection("🟠 Kaufen", providers.buy, "buy")
+          : ""
+      }
+
+      ${
+        !freeProviders.length &&
+        !providers.flatrate.length &&
+        !providers.rent.length &&
+        !providers.buy.length
+          ? `
+            <p class="movie-watch-empty">
+              Für diesen Film sind aktuell
+              keine Anbieter eingetragen.
+            </p>
+          `
+          : ""
+      }
+
+      ${
+        providers.link
+          ? `
+            <a
+              href="${providers.link}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="movie-watch-link"
+            >
+              🔗 Anbieter öffnen
+            </a>
+          `
+          : ""
+      }
+
+      <p class="movie-watch-source">
+        Streaming-Daten: JustWatch über TMDB
+      </p>
+
+    </div>
+  `;
+}
+
+function createProviderSection(title, providers, type) {
+  const uniqueProviders = removeDuplicateProviders(providers);
+
+  return `
+    <div class="movie-provider-section">
+
+      <h4 class="movie-provider-title">
+        ${title}
+      </h4>
+
+      <div class="movie-provider-list">
+
+        ${uniqueProviders
+          .map(
+            (provider) => `
+              <div
+                class="
+                  movie-provider
+                  movie-provider-${type}
+                "
+              >
+                ${
+                  provider.logo_path
+                    ? `
+                      <img
+                        src="${IMAGE_URL}${provider.logo_path}"
+                        alt="${provider.provider_name}"
+                      />
+                    `
+                    : ""
+                }
+
+                <span>
+                  ${provider.provider_name}
+                </span>
+              </div>
+            `,
+          )
+          .join("")}
+
+      </div>
+    </div>
+  `;
+}
+
+function removeDuplicateProviders(providers) {
+  const providerMap = new Map();
+
+  providers.forEach((provider) => {
+    if (!providerMap.has(provider.provider_id)) {
+      providerMap.set(provider.provider_id, provider);
+    }
+  });
+
+  return Array.from(providerMap.values());
+}
+
 function formatRating(rating) {
-  if (
-    typeof rating !== "number" ||
-    Number.isNaN(rating)
-  ) {
+  if (typeof rating !== "number" || Number.isNaN(rating)) {
     return "–";
   }
 
@@ -429,8 +549,7 @@ function formatRating(rating) {
 }
 
 export function renderJournal(movies) {
-  const app =
-    document.querySelector("#app");
+  const app = document.querySelector("#app");
 
   if (movies.length === 0) {
     app.innerHTML = `
@@ -545,22 +664,15 @@ export function renderJournal(movies) {
     </main>
   `;
 
-  const removeButtons =
-    app.querySelectorAll(
-      "[data-remove-movie-id]",
-    );
+  const removeButtons = app.querySelectorAll("[data-remove-movie-id]");
 
   removeButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      const movieId =
-        Number(
-          button.dataset.removeMovieId,
-        );
+      const movieId = Number(button.dataset.removeMovieId);
 
       removeMovieFromStorage(movieId);
 
-      const updatedMovies =
-        getMoviesFromStorage();
+      const updatedMovies = getMoviesFromStorage();
 
       renderJournal(updatedMovies);
     });
