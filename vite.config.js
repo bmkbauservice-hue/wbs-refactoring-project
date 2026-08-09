@@ -4,6 +4,11 @@ import { resolve } from "path";
 
 export default defineConfig({
   plugins: [tailwindcss()],
+
+  server: {
+    allowedHosts: [".trycloudflare.com"],
+  },
+
   build: {
     rollupOptions: {
       input: {
